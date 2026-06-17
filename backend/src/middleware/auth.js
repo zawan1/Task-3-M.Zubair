@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { jwtSecret } = require('../config');
-const { getUsers } = require('../store');
+const { findById } = require('../repositories/userRepository');
+
 
 function getTokenFromHeader(req) {
   const header = req.headers.authorization || '';
@@ -12,7 +13,8 @@ function getTokenFromHeader(req) {
   return token;
 }
 
-function authenticate(req, res, next) {
+async function authenticate(req, res, next) {
+
   const token = getTokenFromHeader(req);
   if (!token) {
     return res.status(401).json({ success: false, message: 'Missing bearer token.' });
@@ -20,7 +22,7 @@ function authenticate(req, res, next) {
 
   try {
     const payload = jwt.verify(token, jwtSecret);
-    const user = getUsers().find((entry) => entry.id === payload.sub);
+    const user = await findById(payload.sub);
 
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid token.' });
@@ -34,12 +36,14 @@ function authenticate(req, res, next) {
     };
     return next();
   } catch {
+
     return res.status(401).json({ success: false, message: 'Token expired or invalid.' });
   }
 }
 
 function authorizeRoles(...allowedRoles) {
   return (req, res, next) => {
+
     if (!req.user) {
       return res.status(401).json({ success: false, message: 'Authentication required.' });
     }
@@ -56,3 +60,4 @@ module.exports = {
   authenticate,
   authorizeRoles
 };
+

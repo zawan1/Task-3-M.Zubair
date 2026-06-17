@@ -2,12 +2,13 @@ require('dotenv').config();
 
 const { createApp } = require('./app');
 const { port } = require('./config');
-const { ensureSeeded } = require('./store');
+const { initDb } = require('./db/initDb');
 
 async function bootstrap() {
-  await ensureSeeded();
+  await initDb();
 
   const app = createApp();
+
 
   app.listen(port, () => {
     // eslint-disable-next-line no-console

@@ -1,17 +1,6 @@
-const { getComplaints, setComplaints } = require('../store');
-const { createId, createComplaintReference, pickComplaint } = require('../utils');
-
-function buildDepartment(category) {
-  const normalized = String(category || '').toLowerCase();
-
-  if (normalized.includes('road')) return 'Public Works Department';
-  if (normalized.includes('water')) return 'Water Board';
-  if (normalized.includes('electric')) return 'Power Distribution Department';
-  if (normalized.includes('sanitation') || normalized.includes('garbage')) return 'Sanitation Department';
-  if (normalized.includes('street')) return 'Street Lighting Cell';
-  if (normalized.includes('transport')) return 'Transport Authority';
-  return 'Municipal Operations';
-}
+const { pool } = require('../db/pool');
+const complaintRepo = require('../repositories/complaintRepository');
+const { buildDepartmentFromCategory } = require('../utils');
 
 function createTimelineEntry(action, actorName, note) {
   return {
@@ -22,42 +11,18 @@ function createTimelineEntry(action, actorName, note) {
   };
 }
 
-function listComplaints({ status, citizenId, search }) {
-  return getComplaints()
-    .filter((complaint) => !status || complaint.status === status)
-    .filter((complaint) => !citizenId || complaint.citizenId === citizenId)
-    .filter((complaint) => {
-      if (!search) {
-        return true;
-      }
-
-      const normalized = search.toLowerCase();
-      return [
-        complaint.referenceNumber,
-        complaint.complaintCategory,
-        complaint.locationAddress,
-        complaint.complaintDescription,
-        complaint.status,
-        complaint.department,
-        complaint.reporter?.name,
-        complaint.reporter?.phone
-      ].some((value) => String(value || '').toLowerCase().includes(normalized));
-    })
-    .map(pickComplaint)
-    .sort((left, right) => right.submittedAt.localeCompare(left.submittedAt));
+async function listComplaints({ status, citizenId, search }) {
+  return complaintRepo.listComplaints({ status, citizenId, search });
 }
 
-function getComplaintByReference(referenceNumber) {
-  return getComplaints().find((complaint) => complaint.referenceNumber === referenceNumber) || null;
+async function getComplaintByReference(referenceNumber) {
+  return complaintRepo.getComplaintByReference(referenceNumber);
 }
 
-function createComplaint(payload, user) {
-  const complaints = getComplaints();
-  const referenceNumber = createComplaintReference(complaints.length);
-  const now = new Date().toISOString();
-  const complaint = {
-    id: createId('cmp'),
-    referenceNumber,
+async function createComplaint(payload, user) {
+  const department = buildDepartmentFromCategory(payload.complaintCategory);
+
+  const created = await complaintRepo.createComplaint({
     citizenId: user.id,
     complaintCategory: payload.complaintCategory.trim(),
     locationAddress: payload.locationAddress.trim(),
@@ -65,36 +30,29 @@ function createComplaint(payload, user) {
     pincode: payload.pincode.trim(),
     complaintDescription: payload.complaintDescription.trim(),
     priorityLevel: payload.priorityLevel,
-    status: 'Pending',
-    department: buildDepartment(payload.complaintCategory),
-    assignedOfficerId: null,
     photoUrl: payload.photoUrl?.trim() || '',
-    submittedAt: now,
-    updatedAt: now,
-    reporter: {
-      name: user.name,
-      email: user.email,
-      role: user.role
-    },
-    timeline: [createTimelineEntry('submitted', user.name, 'Complaint submitted.')]
-  };
+    department
+  });
 
-  setComplaints([complaint, ...complaints]);
-  return pickComplaint(complaint);
+  const timeline = [createTimelineEntry('submitted', user.name, 'Complaint submitted.')];
+  // Ensure timeline is set (repo initializes one entry, but keep consistent).
+  await pool.query(
+    `UPDATE complaints SET timeline = $1::jsonb, updated_at = NOW() WHERE reference_number = $2`,
+    [JSON.stringify(timeline), created.referenceNumber]
+  );
+
+  return await complaintRepo.getComplaintByReference(created.referenceNumber);
 }
 
-function updateComplaint(referenceNumber, payload, user) {
-  const complaints = getComplaints();
-  const index = complaints.findIndex((complaint) => complaint.referenceNumber === referenceNumber);
-
-  if (index === -1) {
+async function updateComplaint(referenceNumber, payload, user) {
+  const existing = await complaintRepo.getComplaintByReference(referenceNumber);
+  if (!existing) {
     const error = new Error('Complaint not found.');
     error.statusCode = 404;
     throw error;
   }
 
-  const complaint = complaints[index];
-  const isOwner = complaint.citizenId === user.id;
+  const isOwner = existing.citizenId === user.id;
   const isAdmin = user.role === 'admin';
 
   if (!isOwner && !isAdmin) {
@@ -103,88 +61,85 @@ function updateComplaint(referenceNumber, payload, user) {
     throw error;
   }
 
-  if (complaint.status !== 'Pending' && !isAdmin) {
+  if (existing.status !== 'Pending' && !isAdmin) {
     const error = new Error('Only pending complaints can be edited by the requester.');
     error.statusCode = 409;
     throw error;
   }
 
-  const now = new Date().toISOString();
-  const nextComplaint = {
-    ...complaint,
-    ...payload,
-    landmark: payload.landmark !== undefined ? payload.landmark.trim() : complaint.landmark,
-    department: payload.complaintCategory ? buildDepartment(payload.complaintCategory) : complaint.department,
-    updatedAt: now,
-    timeline: [...complaint.timeline, createTimelineEntry('updated', user.name, 'Complaint details updated.')]
-  };
+  const nextDepartment = payload.complaintCategory ? buildDepartmentFromCategory(payload.complaintCategory) : existing.department;
 
-  complaints[index] = nextComplaint;
-  setComplaints(complaints);
-  return pickComplaint(nextComplaint);
-}
+  const updated = await complaintRepo.updateComplaint(
+    referenceNumber,
+    {
+      complaintCategory: payload.complaintCategory ? payload.complaintCategory.trim() : existing.complaintCategory,
+      locationAddress: payload.locationAddress ? payload.locationAddress.trim() : existing.locationAddress,
+      landmark: payload.landmark !== undefined ? (payload.landmark || '').trim() : existing.landmark,
+      pincode: payload.pincode ? payload.pincode.trim() : existing.pincode,
+      complaintDescription: payload.complaintDescription ? payload.complaintDescription.trim() : existing.complaintDescription,
+      priorityLevel: payload.priorityLevel ? payload.priorityLevel : existing.priorityLevel,
+      department: nextDepartment
+    },
+    createTimelineEntry('updated', user.name, 'Complaint details updated.')
+  );
 
-function updateComplaintStatus(referenceNumber, status, user) {
-  const complaints = getComplaints();
-  const index = complaints.findIndex((complaint) => complaint.referenceNumber === referenceNumber);
-
-  if (index === -1) {
+  if (!updated) {
     const error = new Error('Complaint not found.');
     error.statusCode = 404;
     throw error;
   }
 
-  const complaint = complaints[index];
-  const now = new Date().toISOString();
-  const nextComplaint = {
-    ...complaint,
+  return updated;
+}
+
+async function updateComplaintStatus(referenceNumber, status, user) {
+  const existing = await complaintRepo.getComplaintByReference(referenceNumber);
+  if (!existing) {
+    const error = new Error('Complaint not found.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const updated = await complaintRepo.updateComplaintStatus(
+    referenceNumber,
     status,
-    updatedAt: now,
-    timeline: [...complaint.timeline, createTimelineEntry('status_changed', user.name, `Status changed to ${status}.`)]
-  };
+    createTimelineEntry('status_changed', user.name, `Status changed to ${status}.`)
+  );
 
-  complaints[index] = nextComplaint;
-  setComplaints(complaints);
-  return pickComplaint(nextComplaint);
+  return updated;
 }
 
-function assignComplaint(referenceNumber, payload, user) {
-  const complaints = getComplaints();
-  const index = complaints.findIndex((complaint) => complaint.referenceNumber === referenceNumber);
-
-  if (index === -1) {
+async function assignComplaint(referenceNumber, payload, user) {
+  const existing = await complaintRepo.getComplaintByReference(referenceNumber);
+  if (!existing) {
     const error = new Error('Complaint not found.');
     error.statusCode = 404;
     throw error;
   }
 
-  const complaint = complaints[index];
-  const now = new Date().toISOString();
-  const nextComplaint = {
-    ...complaint,
-    assignedOfficerId: payload.assignedOfficerId || null,
-    department: payload.department ? String(payload.department).trim() : complaint.department,
-    updatedAt: now,
-    timeline: [...complaint.timeline, createTimelineEntry('assigned', user.name, 'Complaint assignment updated.')]
-  };
+  // payload may include assignedOfficerId and/or department
+  const nextDepartment = payload.department ? String(payload.department).trim() : existing.department;
+  const assignedOfficerId = payload.assignedOfficerId || null;
 
-  complaints[index] = nextComplaint;
-  setComplaints(complaints);
-  return pickComplaint(nextComplaint);
+  const updated = await complaintRepo.updateAssignment(
+    referenceNumber,
+    assignedOfficerId,
+    nextDepartment,
+    createTimelineEntry('assigned', user.name, 'Complaint assignment updated.')
+  );
+
+  return updated;
 }
 
-function removeComplaint(referenceNumber, user) {
-  const complaints = getComplaints();
-  const index = complaints.findIndex((complaint) => complaint.referenceNumber === referenceNumber);
-
-  if (index === -1) {
+async function removeComplaint(referenceNumber, user) {
+  const existing = await complaintRepo.getComplaintByReference(referenceNumber);
+  if (!existing) {
     const error = new Error('Complaint not found.');
     error.statusCode = 404;
     throw error;
   }
 
-  const complaint = complaints[index];
-  const isOwner = complaint.citizenId === user.id;
+  const isOwner = existing.citizenId === user.id;
   const isAdmin = user.role === 'admin';
 
   if (!isOwner && !isAdmin) {
@@ -193,8 +148,7 @@ function removeComplaint(referenceNumber, user) {
     throw error;
   }
 
-  complaints.splice(index, 1);
-  setComplaints(complaints);
+  await complaintRepo.deleteComplaint(referenceNumber);
 }
 
 module.exports = {
@@ -206,3 +160,4 @@ module.exports = {
   assignComplaint,
   removeComplaint
 };
+

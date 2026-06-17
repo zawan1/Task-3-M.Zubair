@@ -1,48 +1,48 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { jwtSecret, jwtExpiresIn } = require('../config');
-const { getUsers, setUsers } = require('../store');
+const { jwtSecret, pgConfig } = require('../config');
+const { pool } = require('../db/pool');
 const { createId, normalizeEmail, pickUser } = require('../utils');
+const userRepo = require('../repositories/userRepository');
 
 function signToken(user) {
   return jwt.sign({ role: user.role, email: user.email }, jwtSecret, {
     subject: user.id,
-    expiresIn: jwtExpiresIn
+    expiresIn: process.env.JWT_EXPIRES_IN || '2h'
   });
 }
 
 async function registerUser(payload) {
   const email = normalizeEmail(payload.email);
-  const users = getUsers();
 
-  if (users.some((user) => normalizeEmail(user.email) === email)) {
+  const existing = await userRepo.findByEmailOrPhone({ email, phone: payload.phone });
+  if (existing) {
     const error = new Error('Email already registered.');
     error.statusCode = 409;
     throw error;
   }
 
   const passwordHash = await bcrypt.hash(payload.password, 10);
-  const user = {
-    id: createId('usr'),
-    name: payload.name.trim(),
+
+  const created = await userRepo.createUser({
+    fullName: payload.name.trim(),
+    mobileNumber: payload.phone.trim(),
     email,
-    phone: payload.phone.trim(),
-    role: payload.role || 'citizen',
     passwordHash,
-    createdAt: new Date().toISOString()
-  };
+    role: payload.role || 'citizen',
+    address: payload.address
+  });
 
-  setUsers([...users, user]);
-
+  // Keep response shape compatible with existing routes.
   return {
-    user: pickUser(user),
-    token: signToken(user)
+    user: pickUser(created),
+    token: signToken(created)
   };
 }
 
 async function loginUser(payload) {
   const email = normalizeEmail(payload.email);
-  const user = getUsers().find((entry) => normalizeEmail(entry.email) === email);
+  const user = await userRepo.findByEmailOrPhone({ email, phone: null });
 
   if (!user) {
     const error = new Error('Invalid credentials.');
@@ -68,3 +68,4 @@ module.exports = {
   loginUser,
   signToken
 };
+

@@ -47,10 +47,24 @@ function pickComplaint(complaint) {
   };
 }
 
+function buildDepartmentFromCategory(category) {
+  const normalized = String(category || '').toLowerCase();
+
+  if (normalized.includes('road') || normalized.includes('pav')) return 'Public Works Department';
+  if (normalized.includes('water')) return 'Water Board';
+  if (normalized.includes('electric')) return 'Power Distribution Department';
+  if (normalized.includes('sanitation') || normalized.includes('garbage')) return 'Sanitation Department';
+  if (normalized.includes('street')) return 'Street Lighting Cell';
+  if (normalized.includes('transport')) return 'Transport Authority';
+  return 'Municipal Operations';
+}
+
 module.exports = {
   createId,
   createComplaintReference,
   normalizeEmail,
   pickUser,
-  pickComplaint
+  pickComplaint,
+  buildDepartmentFromCategory
 };
+

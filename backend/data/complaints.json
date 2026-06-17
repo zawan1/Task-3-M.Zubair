@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cmp_c09d486c2f321b38",
+    "referenceNumber": "CMP-2026-001",
+    "citizenId": "usr_citizen_1",
+    "complaintCategory": "Water Supply",
+    "locationAddress": "12 Lake View Road",
+    "landmark": "Near Community Hall",
+    "pincode": "560001",
+    "complaintDescription": "Water supply has been unavailable for three days in our lane.",
+    "priorityLevel": "High",
+    "status": "Pending",
+    "department": "Water Board",
+    "assignedOfficerId": null,
+    "photoUrl": "",
+    "submittedAt": "2026-06-17T08:56:28.863Z",
+    "updatedAt": "2026-06-17T08:56:28.863Z",
+    "reporter": {
+      "name": "Demo Citizen",
+      "email": "citizen@decode-labs.local",
+      "role": "citizen"
+    },
+    "timeline": [
+      {
+        "action": "submitted",
+        "actorName": "Demo Citizen",
+        "note": "Complaint submitted.",
+        "at": "2026-06-17T08:56:28.863Z"
+      }
+    ]
+  }
+]

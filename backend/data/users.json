@@ -1,0 +1,20 @@
+[
+  {
+    "id": "usr_admin_1",
+    "name": "Municipal Admin",
+    "email": "admin@decode-labs.local",
+    "phone": "9999999999",
+    "role": "admin",
+    "passwordHash": "$2a$10$YRNJXcZWY3LG6ESeHhkt0uknW6tELUjXwrjA4fGdtxUFTESrc9y2u",
+    "createdAt": "2026-06-17T08:56:00.354Z"
+  },
+  {
+    "id": "usr_citizen_1",
+    "name": "Demo Citizen",
+    "email": "citizen@decode-labs.local",
+    "phone": "8888888888",
+    "role": "citizen",
+    "passwordHash": "$2a$10$YRNJXcZWY3LG6ESeHhkt0uknW6tELUjXwrjA4fGdtxUFTESrc9y2u",
+    "createdAt": "2026-06-17T08:56:00.355Z"
+  }
+]
