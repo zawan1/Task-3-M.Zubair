@@ -1,0 +1,31 @@
+<svg width="720" height="720" viewBox="0 0 720 720" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Municipal complaint service illustration</title>
+  <desc id="desc">A civic service illustration with roads, water, sanitation, and streetlight icons.</desc>
+  <rect width="720" height="720" rx="48" fill="#F7F4EE"/>
+  <circle cx="562" cy="146" r="104" fill="#E8D2BE"/>
+  <circle cx="172" cy="564" r="126" fill="#D7E3EA"/>
+  <rect x="92" y="128" width="536" height="436" rx="36" fill="#FFFFFF" stroke="#E5DFD4" stroke-width="4"/>
+  <path d="M140 464C206 430 262 424 336 434C401 443 458 472 580 448V504H140V464Z" fill="#F2C98A"/>
+  <path d="M140 502H580" stroke="#8B5E3C" stroke-width="10" stroke-linecap="round" stroke-dasharray="30 28"/>
+  <path d="M252 470C270 430 300 404 334 392C372 378 410 382 438 396" stroke="#4A7B9D" stroke-width="16" stroke-linecap="round"/>
+  <path d="M434 396C452 348 488 330 528 324" stroke="#4A7B9D" stroke-width="16" stroke-linecap="round"/>
+  <path d="M486 330C522 314 552 288 562 252" stroke="#4A7B9D" stroke-width="16" stroke-linecap="round"/>
+  <path d="M166 416L204 382L248 414L210 448Z" fill="#27AE60"/>
+  <path d="M196 448H214V500H196V448Z" fill="#8B5E3C"/>
+  <path d="M478 184H506V458H478V184Z" fill="#8B5E3C"/>
+  <circle cx="492" cy="160" r="32" fill="#D4A373"/>
+  <circle cx="492" cy="160" r="16" fill="#FFF8EA"/>
+  <path d="M150 218H258L286 250V352H122V246L150 218Z" fill="#F2F0EA" stroke="#E2DBD0" stroke-width="4"/>
+  <path d="M154 222H254L276 246V348H130V250L154 222Z" fill="#FAFAF8"/>
+  <rect x="444" y="214" width="114" height="156" rx="18" fill="#F4EFE7" stroke="#E2DBD0" stroke-width="4"/>
+  <path d="M468 258C468 242 482 228 498 228C514 228 528 242 528 258C528 278 498 312 498 312C498 312 468 278 468 258Z" fill="#C0392B"/>
+  <circle cx="498" cy="258" r="10" fill="#FFF8EA"/>
+  <path d="M182 276H246" stroke="#4A7B9D" stroke-width="10" stroke-linecap="round"/>
+  <path d="M182 304H220" stroke="#8B5E3C" stroke-width="10" stroke-linecap="round"/>
+  <path d="M182 332H236" stroke="#D4A373" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="300" cy="182" r="44" fill="#D4A373" opacity="0.3"/>
+  <circle cx="610" cy="470" r="46" fill="#4A7B9D" opacity="0.18"/>
+  <circle cx="168" cy="506" r="22" fill="#27AE60" opacity="0.18"/>
+  <rect x="118" y="520" width="484" height="60" rx="30" fill="#8B5E3C" opacity="0.08"/>
+  <text x="148" y="554" fill="#2C2C2C" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700">Municipal issue response</text>
+</svg>

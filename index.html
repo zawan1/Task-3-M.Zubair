@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Municipal Complaint Management System for registering and tracking civic complaints." />
+  <title>Municipal Complaint Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-shell">
+      <a class="brand" href="#home" aria-label="Municipal Complaint System home">
+        <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-city"></i></span>
+        <span class="brand-text">Municipal Complaint System</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation menu">
+        <span class="menu-toggle-bar"></span>
+        <span class="menu-toggle-bar"></span>
+        <span class="menu-toggle-bar"></span>
+      </button>
+
+      <nav class="site-nav" id="primary-navigation" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#register">Register Complaint</a></li>
+          <li><a href="#track">Track Status</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero section-pad" id="home" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">DecodeLabs civic services</p>
+          <h1 id="hero-title">Report Municipal Issues in Seconds</h1>
+          <p class="hero-subtitle">Your voice matters. Report road damage, water logging, garbage issues, and more.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#register">Register Complaint</a>
+            <a class="button button-secondary" href="#track">Track Status</a>
+          </div>
+        </div>
+
+        <figure class="hero-panel hero-visual">
+          <img src="assets/municipal-illustration.svg" alt="Illustration showing municipal complaint response for roads, water, sanitation, and streetlights." />
+          <figcaption>
+            <strong>One place for civic issues.</strong>
+            <span>Track road repairs, water supply, garbage collection, and other complaints with a single reference number.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section-pad" id="register" aria-labelledby="register-title">
+      <div class="container section-heading">
+        <p class="eyebrow">Register complaint</p>
+        <h2 id="register-title">Complaint Registration</h2>
+      </div>
+
+      <div class="container content-grid two-column-grid">
+        <article class="surface-card form-card">
+          <form id="complaintForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="fullName">Full Name <span aria-hidden="true">*</span></label>
+                <input id="fullName" name="fullName" type="text" autocomplete="name" required />
+                <p class="field-error" id="fullNameError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label for="mobileNumber">Mobile Number <span aria-hidden="true">*</span></label>
+                <input id="mobileNumber" name="mobileNumber" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number" required />
+                <p class="field-error" id="mobileNumberError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label for="emailAddress">Email Address</label>
+                <input id="emailAddress" name="emailAddress" type="email" autocomplete="email" placeholder="Optional" />
+                <p class="field-error" id="emailAddressError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label for="complaintCategory">Complaint Category <span aria-hidden="true">*</span></label>
+                <select id="complaintCategory" name="complaintCategory" required>
+                  <option value="">Select a category</option>
+                  <option>Roads &amp; Pavements</option>
+                  <option>Water Supply</option>
+                  <option>Electricity</option>
+                  <option>Sanitation &amp; Garbage</option>
+                  <option>Streetlights</option>
+                  <option>Public Transport</option>
+                  <option>Other</option>
+                </select>
+                <p class="field-error" id="complaintCategoryError" aria-live="polite"></p>
+              </div>
+
+              <div class="field field-full">
+                <label for="locationAddress">Location / Address <span aria-hidden="true">*</span></label>
+                <textarea id="locationAddress" name="locationAddress" rows="3" required></textarea>
+                <p class="field-error" id="locationAddressError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label for="landmark">Landmark</label>
+                <input id="landmark" name="landmark" type="text" />
+                <p class="field-error" id="landmarkError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label for="pincode">Pincode <span aria-hidden="true">*</span></label>
+                <input id="pincode" name="pincode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit pincode" required />
+                <p class="field-error" id="pincodeError" aria-live="polite"></p>
+              </div>
+
+              <div class="field field-full">
+                <div class="field-row">
+                  <label for="complaintDescription">Complaint Description <span aria-hidden="true">*</span></label>
+                  <span class="counter" id="descriptionCounter">0/300</span>
+                </div>
+                <textarea id="complaintDescription" name="complaintDescription" rows="6" minlength="20" maxlength="300" required></textarea>
+                <p class="field-help">Describe the issue clearly so the right department can act quickly.</p>
+                <p class="field-error" id="complaintDescriptionError" aria-live="polite"></p>
+              </div>
+
+              <div class="field field-full">
+                <label for="photoUpload">Upload Photo</label>
+                <input id="photoUpload" name="photoUpload" type="file" accept="image/*" />
+                <p class="field-help">Images only, up to 5 MB.</p>
+                <p class="field-error" id="photoUploadError" aria-live="polite"></p>
+                <div class="photo-preview" id="photoPreview" hidden>
+                  <img id="photoPreviewImage" alt="Selected complaint evidence preview" />
+                </div>
+              </div>
+
+              <fieldset class="field field-full priority-group">
+                <legend>Priority Level <span aria-hidden="true">*</span></legend>
+                <div class="radio-row">
+                  <label class="radio-pill"><input type="radio" name="priorityLevel" value="Low" checked /> Low</label>
+                  <label class="radio-pill"><input type="radio" name="priorityLevel" value="Medium" /> Medium</label>
+                  <label class="radio-pill"><input type="radio" name="priorityLevel" value="High" /> High</label>
+                </div>
+                <p class="field-error" id="priorityLevelError" aria-live="polite"></p>
+              </fieldset>
+            </div>
+
+            <div class="form-actions">
+              <button class="button button-primary" id="submitComplaint" type="submit" disabled>Submit Complaint</button>
+              <p class="form-note">Complaints are stored locally on this device for demo tracking.</p>
+            </div>
+          </form>
+
+          <div class="status-message success-message" id="successMessage" role="status" aria-live="polite" hidden></div>
+        </article>
+
+        <aside class="surface-card info-card" aria-label="Complaint guidance">
+          <h3>What happens next</h3>
+          <ul class="guidance-list">
+            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Your complaint gets a unique reference number.</li>
+            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> The appropriate department is assigned automatically.</li>
+            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Status updates appear in Track Status and Dashboard.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-pad" id="track" aria-labelledby="track-title">
+      <div class="container section-heading">
+        <p class="eyebrow">Track complaint</p>
+        <h2 id="track-title">Track Complaint Status</h2>
+      </div>
+
+      <div class="container content-grid two-column-grid track-grid">
+        <article class="surface-card track-search-card">
+          <form id="trackForm" class="track-form" novalidate>
+            <div class="field">
+              <label for="referenceNumber">Complaint Reference Number</label>
+              <input id="referenceNumber" name="referenceNumber" type="text" placeholder="CMP-2026-001" aria-describedby="referenceHelp" />
+              <p class="field-help" id="referenceHelp">Enter the reference number you received after submission.</p>
+            </div>
+            <button class="button button-primary" type="submit">Track</button>
+          </form>
+          <p class="field-error" id="trackError" aria-live="polite"></p>
+        </article>
+
+        <article class="surface-card status-card" id="statusCard" hidden aria-live="polite">
+          <div class="status-header">
+            <div>
+              <p class="eyebrow">Complaint found</p>
+              <h3 id="statusReference">Reference Number</h3>
+            </div>
+            <span class="status-badge" id="statusBadge">Pending</span>
+          </div>
+          <dl class="status-meta">
+            <div>
+              <dt>Status</dt>
+              <dd id="statusValue">Pending</dd>
+            </div>
+            <div>
+              <dt>Assigned Department</dt>
+              <dd id="statusDepartment">Municipal Operations</dd>
+            </div>
+            <div>
+              <dt>Submitted on</dt>
+              <dd id="statusSubmitted">--</dd>
+            </div>
+            <div>
+              <dt>Last updated</dt>
+              <dd id="statusUpdated">--</dd>
+            </div>
+          </dl>
+          <div class="timeline">
+            <h4>Timeline</h4>
+            <ol id="statusTimeline"></ol>
+          </div>
+        </article>
+
+        <article class="surface-card empty-state" id="trackEmptyState">
+          <h3>No complaint selected</h3>
+          <p>Search for a reference number to view the current complaint status and history.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-pad" id="dashboard" aria-labelledby="dashboard-title">
+      <div class="container section-heading">
+        <p class="eyebrow">Dashboard</p>
+        <h2 id="dashboard-title">Recent Complaints</h2>
+      </div>
+
+      <div class="container dashboard-layout">
+        <section class="stats-grid" aria-label="Complaint statistics">
+          <article class="stat-card">
+            <span class="stat-label">Total</span>
+            <strong id="totalComplaints">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Pending</span>
+            <strong id="pendingComplaints">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Resolved</span>
+            <strong id="resolvedComplaints">0</strong>
+          </article>
+        </section>
+
+        <div class="dashboard-toolbar surface-card">
+          <label for="statusFilter">Filter by status</label>
+          <select id="statusFilter" name="statusFilter">
+            <option value="All">All</option>
+            <option value="Pending">Pending</option>
+            <option value="In-Progress">In-Progress</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <section class="complaints-list" id="complaintsList" aria-label="Submitted complaints"></section>
+      </div>
+    </section>
+
+    <section class="section-pad" id="about" aria-labelledby="about-title">
+      <div class="container content-grid two-column-grid">
+        <article class="surface-card about-card">
+          <p class="eyebrow">About DecodeLabs</p>
+          <h2 id="about-title">Built for civic clarity</h2>
+          <p>DecodeLabs helps municipalities present essential citizen services in a clear, accessible, and easy-to-use interface. This demo focuses on complaint registration, traceable workflows, and responsive status tracking.</p>
+        </article>
+
+        <article class="surface-card contact-card" id="contact" aria-labelledby="contact-title">
+          <p class="eyebrow">Contact</p>
+          <h2 id="contact-title">Reach the municipal help desk</h2>
+          <address class="contact-stack">
+            <p><i class="fa-solid fa-phone" aria-hidden="true"></i> +91 98765 43210</p>
+            <p><i class="fa-solid fa-envelope" aria-hidden="true"></i> support@decode-labs.example</p>
+            <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Civic Center, Main Road, Your City</p>
+          </address>
+          <div class="social-links" aria-label="Social media links">
+            <a href="https://www.facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-shell">
+      <p>Municipal Complaint Management System</p>
+      <p>&copy; 2026 DecodeLabs. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
